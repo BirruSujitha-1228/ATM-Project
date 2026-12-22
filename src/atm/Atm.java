@@ -1,35 +1,42 @@
 package atm;
 
 public class Atm {
-	private double balance;
-	private double depositAmount;
-	private double withdrawAmount;
-	public Atm() {
-		super();
-	}
-	public double getBalance() {
-		return balance;
-	}
-	public void setBalance(double balance) {
-		this.balance = balance;
-	}
-	public double getDepositAmount() {
-		return depositAmount;
-	}
-	public void setDepositAmount(double depositAmount) {
-		this.depositAmount = depositAmount;
-	}
-	public double getWithdrawAmount() {
-		return withdrawAmount;
-	}
-	public void setWithdrawAmount(double withdrawAmount) {
-		this.withdrawAmount = withdrawAmount;
-	}
-	@Override
-	public String toString() {
-		return "Atm [balance=" + balance + ", depositAmount=" + depositAmount + ", withdrawAmount=" + withdrawAmount
-				+ "]";
-	}
-	
 
+    private double balance;
+
+    public Atm() {
+        this.balance = 10000.00;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amount) throws InvalidAmountException {
+
+        if (amount <= 0) {
+            throw new InvalidAmountException("Deposit amount must be greater than zero.");
+        }
+
+        balance += amount;
+    }
+
+    public void withdraw(double amount)
+            throws InvalidAmountException, InsufficientBalanceException {
+
+        if (amount <= 0) {
+            throw new InvalidAmountException("Withdrawal amount must be greater than zero.");
+        }
+
+        if (amount > balance) {
+            throw new InsufficientBalanceException("Insufficient balance.");
+        }
+
+        balance -= amount;
+    }
+
+    @Override
+    public String toString() {
+        return "Available Balance: " + balance;
+    }
 }

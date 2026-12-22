@@ -1,59 +1,67 @@
 package atm;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AtmOperationImpl implements AtmInterface {
-	Atm atm=new Atm();
-	Map<Double,String> ministmt=new HashMap<>();
-	
 
-	@Override
-	public void viewBalance() {
-		System.out.println("AvailableBalance: "+atm.getBalance());
-		
-	}
+    private final Atm atm = new Atm();
+    private final List<String> miniStatement = new ArrayList<>();
 
-	@Override
-	public void withdrawAmount(double withdrawAmount) {
-		if(withdrawAmount%500==0) { //enter in terms of 500
-			if(withdrawAmount<=atm.getBalance()) {
-				System.out.println("Collect the cash"+withdrawAmount);
-				atm.setBalance(atm.getBalance()-withdrawAmount);
-				ministmt.put(withdrawAmount, "Amount withdraw");
-				viewBalance();
-			}
-			else {
-				System.out.println("Insufficient Balance");
-			}
-		}
-		else {
-			System.out.println("enter the amount in terms of 500");
-		}
-		
-	}
+    @Override
+    public void viewBalance() {
+        System.out.println("Available Balance: Rs. " + atm.getBalance());
+    }
 
-	@Override
-	public void depositAmount(double depositAmount) {
-		System.out.println("depositedAmount is : "+depositAmount);
-		atm.setBalance(atm.getBalance()+depositAmount);
-		ministmt.put(depositAmount, "Deposited Successfully");
-		viewBalance();
-		
-		
-	}
+    @Override
+    public void withdrawAmount(double amount) {
 
-	@Override
-	public void viewMiniStatement() { //to see the transactions
-		Set<Double> set=ministmt.keySet();
-		//iterating map
-		for(double d:set) {
-			System.out.println(d+"="+ministmt.get(d));
-		}
-	
-		
-	}
-	
+        if (amount % 500 != 0) {
+            System.out.println("Please enter the amount in multiples of 500.");
+            return;
+        }
 
+        try {
+            atm.withdraw(amount);
+
+            System.out.println("Please collect your cash: Rs. " + amount);
+            miniStatement.add("Withdrawn: Rs. " + amount);
+
+            viewBalance();
+
+        } catch (InvalidAmountException | InsufficientBalanceException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void depositAmount(double amount) {
+
+        try {
+            atm.deposit(amount);
+
+            System.out.println("Amount deposited: Rs. " + amount);
+            miniStatement.add("Deposited: Rs. " + amount);
+
+            viewBalance();
+
+        } catch (InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void viewMiniStatement() {
+
+        if (miniStatement.isEmpty()) {
+            System.out.println("No transactions available.");
+            return;
+        }
+
+        System.out.println("----- MINI STATEMENT -----");
+
+        for (int i = 0; i < miniStatement.size(); i++) {
+            System.out.println((i + 1) + ". " + miniStatement.get(i));
+        }
+    }
 }
